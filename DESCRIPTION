@@ -1,0 +1,27 @@
+Package: GRIN
+Type: Package
+Title: Generalized Regularity Index
+Version: 0.1.0
+Authors@R: c(
+    person(
+      "Paul R.", "Hibbing",
+      email = "paulhibbing@gmail.com",
+      role = c("aut", "cre")
+    )
+  )
+Description: Supports users in applying the generalized regularity index (GRIN),
+    a score between -100 and +100 that indicates the day-to-day regularity of
+    labels in time-series data. Nominal and ordinal inputs are supported, and
+    users can switch between prospective and retrospective interpretations. All
+    of this builds on the Sleep Regularity Index of Phillips et al. (2017)
+    <doi:10.1038/s41598-017-03171-4> and Lunsford-Avery et al. (2018)
+    <doi:10.1038/s41598-018-32402-5>.
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+Imports: 
+    assertthat,
+    magrittr,
+    stats,
+    utils
+RoxygenNote: 7.3.3
