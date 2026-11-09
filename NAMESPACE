@@ -2,5 +2,7 @@
 
 S3method(GRIN::scale_to_range,default)
 S3method(GRIN::scale_to_range,factor)
+S3method(plot,GRIN)
+S3method(print,GRIN)
 export(GRIN)
 import(magrittr)

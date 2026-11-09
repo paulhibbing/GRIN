@@ -25,3 +25,5 @@ Imports:
     stats,
     utils
 RoxygenNote: 7.3.3
+Suggests: 
+    ggplot2

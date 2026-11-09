@@ -83,13 +83,44 @@ GRIN <- function(
 
   ## Make the calculations
 
-    get_cases(timestamps, days, trim_days, na_warn) %>%
-    mean_score(x, weighted, na_warn) %>%
-    scale_to_range(
-      low_out = min_score,
-      high_out = max_score,
-      low_obs = 0,
-      high_obs = 1
+    cases <- get_cases(timestamps, days, trim_days, na_warn)
+
+    grin_value <-
+      mean_score(cases, x, weighted, na_warn) %>%
+      scale_to_range(
+        low_out = min_score,
+        high_out = max_score,
+        low_obs = 0,
+        high_obs = 1
+      )
+
+    final_indices <-
+      c(cases$t1, cases$t2) %>%
+      unique(.) %>%
+      match(timestamps)
+
+    info <- data.frame( #Start with info for all valid cases
+      Timestamp = timestamps[final_indices],
+      x = x[final_indices]
     )
+
+    info <- #Fill in discontinuities with NA values for `x`
+      nrow(info) %>%
+      min(3000) %>% #Use a small number of timestamps to determine the epoch length
+      seq(.) %>%
+      info$Timestamp[.] %>%
+      diff(.) %>%
+      as.numeric("secs") %>%
+      table(.) %T>%
+      {stopifnot(length(.) > 0)} %>% ##This *should* be a safe assumption, unless the file is unreasonably short
+      {names(.)[which.max(.)]} %>%
+      paste("sec") %>%
+      seq.POSIXt(from = min(info$Timestamp), to = max(info$Timestamp), by = .) %>%
+      .[as.Date(.) %in% as.Date(info$Timestamp)] %>% ##No sense including any days that were fully missing
+      sort(.) %>%
+      data.frame(Timestamp = .) %>%
+      merge(info, ., all = TRUE)
+
+    structure(grin_value, class = append(class(grin_value), "GRIN"), info = info)
 
 }
