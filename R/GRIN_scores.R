@@ -1,4 +1,4 @@
-mean_score <- function(cases, x, weighted, na_warn) {
+mean_score <- function(cases, x, weighted, warn_na) {
 
   scores <-
     mapply(
@@ -25,7 +25,7 @@ mean_score <- function(cases, x, weighted, na_warn) {
       weighted = weighted
     )
 
-  if (anyNA(scores) & na_warn) warning(
+  if (anyNA(scores) & warn_na) warning(
     "Removing ", sum(is.na(scores)), " score(s) that are missing due to issues",
     " with `x`\n-->Most likely NA/NaN/Inf values in the original data",
     call. = FALSE

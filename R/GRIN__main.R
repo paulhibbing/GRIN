@@ -20,7 +20,13 @@
 #'   with the same conventions
 #' @param trim_days logical. Should incomplete days be removed from the start
 #'   and end of the data (if applicable)?
-#' @param na_warn logical. Should R issue warnings when removing missing values?
+#' @param warn_na logical. Should R issue warnings when removing missing values?
+#' @param target_class The level of interest in \code{x}. If NULL (the default),
+#'   GRIN calculations will include all times of day. Otherwise, calculations
+#'   will include only minutes where the target class is represented at least
+#'   once. This can help to resolve washout when the target class occurs infrequently.
+#' @param warn_pruning logical. Should R issue warnings when removing times of
+#'   day that never coincide with \code{target_class}?
 #'
 #' @returns
 #' A numeric scalar between \code{min_score} and \code{max_score}, indicating
@@ -39,10 +45,11 @@
 #' set.seed(1919)
 #' x <- sample(c(TRUE, FALSE), n, TRUE)
 #' timestamps <- structure(1793910793, class = c("POSIXct", "POSIXt")) + 7200*1:n
-#' GRIN(x, timestamps, days = "pairwise", trim_days = TRUE, na_warn = FALSE)
+#' GRIN(x, timestamps, days = "pairwise", trim_days = TRUE, warn_na = FALSE)
 GRIN <- function(
   x, timestamps, weighted = TRUE, days = c("consecutive", "pairwise"),
-  min_score = -100, max_score = 100, trim_days = FALSE, na_warn = TRUE
+  min_score = -100, max_score = 100, trim_days = FALSE, warn_na = TRUE,
+  target_class = NULL, warn_pruning = FALSE
 ) {
 
   ## Check/prep the inputs
@@ -80,13 +87,23 @@ GRIN <- function(
 
     days <- match.arg(days)
 
+    if (!is.null(target_class)) assertthat::assert_that(
+      length(target_class) == 1,
+      target_class %in% levels(x),
+      msg = "`target_class` must be a valid level of `x`"
+    )
+
 
   ## Make the calculations
 
-    cases <- get_cases(timestamps, days, trim_days, na_warn)
+    cases <- get_cases(timestamps, days, trim_days, warn_na)
+
+    if (!is.null(target_class)) cases %<>% prune_cases(
+      x, timestamps, target_class, warn_pruning
+    )
 
     grin_value <-
-      mean_score(cases, x, weighted, na_warn) %>%
+      mean_score(cases, x, weighted, warn_na) %>%
       scale_to_range(
         low_out = min_score,
         high_out = max_score,
@@ -121,6 +138,11 @@ GRIN <- function(
       data.frame(Timestamp = .) %>%
       merge(info, ., all = TRUE)
 
-    structure(grin_value, class = append(class(grin_value), "GRIN"), info = info)
+    structure(
+      grin_value,
+      class = append(class(grin_value), "GRIN"),
+      info = info,
+      target_class = target_class
+    )
 
 }

@@ -13,7 +13,9 @@ GRIN(
   min_score = -100,
   max_score = 100,
   trim_days = FALSE,
-  na_warn = TRUE
+  warn_na = TRUE,
+  target_class = NULL,
+  warn_pruning = FALSE
 )
 }
 \arguments{
@@ -42,7 +44,15 @@ with the same conventions}
 \item{trim_days}{logical. Should incomplete days be removed from the start
 and end of the data (if applicable)?}
 
-\item{na_warn}{logical. Should R issue warnings when removing missing values?}
+\item{warn_na}{logical. Should R issue warnings when removing missing values?}
+
+\item{target_class}{The level of interest in \code{x}. If NULL (the default),
+GRIN calculations will include all times of day. Otherwise, calculations
+will include only minutes where the target class is represented at least
+once. This can help to resolve washout when the target class occurs infrequently.}
+
+\item{warn_pruning}{logical. Should R issue warnings when removing times of
+day that never coincide with \code{target_class}?}
 }
 \value{
 A numeric scalar between \code{min_score} and \code{max_score}, indicating
@@ -56,7 +66,7 @@ n <- 12*3
 set.seed(1919)
 x <- sample(c(TRUE, FALSE), n, TRUE)
 timestamps <- structure(1793910793, class = c("POSIXct", "POSIXt")) + 7200*1:n
-GRIN(x, timestamps, days = "pairwise", trim_days = TRUE, na_warn = FALSE)
+GRIN(x, timestamps, days = "pairwise", trim_days = TRUE, warn_na = FALSE)
 }
 \references{
 Phillips et al. (2017) \doi{10.1038/s41598-017-03171-4}
