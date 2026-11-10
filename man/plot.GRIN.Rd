@@ -34,7 +34,7 @@ n <- 12*3
 set.seed(1919)
 x <- sample(c(TRUE, FALSE), n, TRUE)
 timestamps <- structure(1793910793, class = c("POSIXct", "POSIXt")) + 7200*1:n
-grin_value <- GRIN(x, timestamps, days = "pairwise", trim_days = TRUE, na_warn = FALSE)
+grin_value <- GRIN(x, timestamps, days = "pairwise", trim_days = TRUE, warn_na = FALSE)
 plot(grin_value)
 
 }
