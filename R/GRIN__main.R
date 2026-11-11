@@ -111,38 +111,12 @@ GRIN <- function(
         high_obs = 1
       )
 
-    final_indices <-
-      c(cases$t1, cases$t2) %>%
-      unique(.) %>%
-      match(timestamps)
-
-    info <- data.frame( #Start with info for all valid cases
-      Timestamp = timestamps[final_indices],
-      x = x[final_indices]
-    )
-
-    info <- #Fill in discontinuities with NA values for `x`
-      nrow(info) %>%
-      min(3000) %>% #Use a small number of timestamps to determine the epoch length
-      seq(.) %>%
-      info$Timestamp[.] %>%
-      diff(.) %>%
-      as.numeric("secs") %>%
-      table(.) %T>%
-      {stopifnot(length(.) > 0)} %>% ##This *should* be a safe assumption, unless the file is unreasonably short
-      {names(.)[which.max(.)]} %>%
-      paste("sec") %>%
-      seq.POSIXt(from = min(info$Timestamp), to = max(info$Timestamp), by = .) %>%
-      .[as.Date(.) %in% as.Date(info$Timestamp)] %>% ##No sense including any days that were fully missing
-      sort(.) %>%
-      data.frame(Timestamp = .) %>%
-      merge(info, ., all = TRUE)
-
     structure(
       grin_value,
       class = append(class(grin_value), "GRIN"),
-      info = info,
-      target_class = target_class
+      x = x, timestamps = timestamps, cases = cases,
+      trim_days = trim_days, target_class = target_class,
+      info = get_info(x, timestamps, cases, trim_days)
     )
 
 }
