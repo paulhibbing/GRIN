@@ -21,8 +21,8 @@ scale_to_range.default <- function(
     !any(c(low_obs, high_obs, low_out, high_out) %in% c(-Inf, Inf)),
     high_out > low_out,
     high_obs > low_obs,
-    all(x >= low_obs),
-    all(x <= high_obs),
+    all(stats::na.omit(x) >= low_obs),
+    all(stats::na.omit(x) <= high_obs),
     msg = "Requested settings are non-compliant with scaling requirements"
   )
 
