@@ -1,6 +1,4 @@
-#' @encoding UTF-8
-#'
-#' @title Calculate the generalized regularity index (GRIN)
+#' Calculate the generalized regularity index (GRIN)
 #'
 #' @param x input data. Must be \code{logical} or \code{factor}
 #' @param timestamps corresponding timestamps for each element of \code{x}.
@@ -8,8 +6,8 @@
 #'   \code{POSIXt}. Sorting is recommended before running the command (though
 #'   if needed, GRIN will do so on the user's behalf with a warning)
 #' @param weighted logical. Should comparability scores be computed with
-#'   distance-based weighting (\code{ϵ}, i.e., \code{TRUE}, the default) or not
-#'   (\code{δ}, i.e., \code{FALSE})?
+#'   distance-based weighting (\eqn{\epsilon}, i.e., \code{TRUE}, the default)
+#'   or not (\eqn{\delta}, i.e., \code{FALSE})?
 #' @param days character. Which pairs of days should be included in the
 #'   calculation? Can be either \code{"consecutive"} (the default, which favors
 #'   a prospective interpretation, in keeping with the original Sleep Regularity
